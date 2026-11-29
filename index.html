@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakFlow — Speaking Club Coordinator Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#FAF9F6',       // Warm Alabaster
+                            card: '#FFFFFF',     // Pure White
+                            mint: '#E3F2ED',     // Soft Mint
+                            mintDark: '#2D6A5B',
+                            peach: '#FCECE3',    // Soft Peach
+                            peachDark: '#9A4E28',
+                            lavender: '#EDEAF8', // Soft Lavender
+                            lavenderDark: '#4D3F8C',
+                            sky: '#E6F1FA',      // Soft Sky
+                            skyDark: '#265D8A',
+                            sand: '#F3EFEA',     // Warm Sand Border
+                            ink: '#2C3333',      // Soft Charcoal
+                            muted: '#6B7280'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #2C3333;
+        }
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #DCD7CE;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #BDB6AA;
+        }
+        .tab-active {
+            background-color: #2C3333;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-pastel-mint selection:text-pastel-mintDark">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-30 bg-pastel-card/90 backdrop-blur-md border-b border-pastel-sand px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-pastel-mint flex items-center justify-center text-pastel-mintDark shadow-sm">
+                    <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg tracking-tight text-pastel-ink leading-tight">SpeakFlow</h1>
+                    <p class="text-xs text-pastel-muted">Coordinator Session Deck</p>
+                </div>
+            </div>
+
+            <!-- Level Selector Pills -->
+            <div class="flex items-center gap-1.5 bg-pastel-bg p-1.5 rounded-2xl border border-pastel-sand overflow-x-auto max-w-full">
+                <span class="text-xs font-medium text-pastel-muted px-2 hidden sm:inline">Level:</span>
+                <button onclick="setLevel('ALL')" data-level="ALL" class="level-btn px-3 py-1 rounded-xl text-xs font-semibold transition-all tab-active">All Levels</button>
+                <button onclick="setLevel('A2-B1')" data-level="A2-B1" class="level-btn px-3 py-1 rounded-xl text-xs font-semibold text-pastel-muted hover:text-pastel-ink transition-all">A2 – B1</button>
+                <button onclick="setLevel('B1-B2')" data-level="B1-B2" class="level-btn px-3 py-1 rounded-xl text-xs font-semibold text-pastel-muted hover:text-pastel-ink transition-all">B1 – B2</button>
+                <button onclick="setLevel('C1-C2')" data-level="C1-C2" class="level-btn px-3 py-1 rounded-xl text-xs font-semibold text-pastel-muted hover:text-pastel-ink transition-all">C1 – C2</button>
+            </div>
+
+            <!-- Mobile Drawer Toggle for Tools & Notes -->
+            <button onclick="toggleMobileSidebar()" class="lg:hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-pastel-lavender text-pastel-lavenderDark text-xs font-semibold">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                <span>Tools & Notes</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT GRID -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: SESSION FLOW (8 cols on desktop) -->
+        <div class="lg:col-span-8 space-y-6">
+
+            <!-- ACTIVE SESSION PLAN BANNER -->
+            <section class="bg-pastel-card rounded-3xl p-5 border border-pastel-sand shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <h2 class="font-display font-bold text-sm uppercase tracking-wider text-pastel-muted">Today's Selected Session Plan</h2>
+                    </div>
+                    <button onclick="clearPlan()" class="text-xs text-pastel-muted hover:text-rose-500 transition-colors">Reset Plan</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Selected Icebreaker Slot -->
+                    <div id="slot-icebreaker" class="rounded-2xl p-3.5 bg-pastel-mint/50 border border-pastel-mint flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-pastel-mintDark block">Part 1 • Warm-Up Icebreaker</span>
+                            <p id="selected-icebreaker-title" class="text-sm font-semibold text-pastel-ink truncate mt-0.5">Select an icebreaker below...</p>
+                        </div>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/80 text-pastel-mintDark shrink-0">10-15m</span>
+                    </div>
+                    <!-- Selected Main Activity Slot -->
+                    <div id="slot-main" class="rounded-2xl p-3.5 bg-pastel-peach/50 border border-pastel-peach flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-pastel-peachDark block">Part 2 • Main Speaking Activity</span>
+                            <p id="selected-main-title" class="text-sm font-semibold text-pastel-ink truncate mt-0.5">Select a main activity below...</p>
+                        </div>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/80 text-pastel-peachDark shrink-0">35-45m</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PHASE SWITCHER TABS -->
+            <div class="flex items-center gap-2 bg-pastel-card p-1.5 rounded-2xl border border-pastel-sand w-fit">
+                <button onclick="switchPhase('icebreakers')" id="tab-icebreakers" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all tab-active flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>1. Icebreakers (10)</span>
+                </button>
+                <button onclick="switchPhase('activities')" id="tab-activities" class="px-4 py-2 rounded-xl text-sm font-semibold text-pastel-muted hover:text-pastel-ink transition-all flex items-center gap-2">
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                    <span>2. Main Speaking Sessions</span>
+                </button>
+            </div>
+
+            <!-- PHASE 1: ICEBREAKERS LIST -->
+            <section id="view-icebreakers" class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-pastel-ink">Quick Warm-Up Icebreakers</h3>
+                        <p class="text-sm text-pastel-muted">Low-pressure 10–15 minute activities to break the silence and get everyone talking.</p>
+                    </div>
+                    <button onclick="pickRandomIcebreaker()" class="px-3.5 py-2 rounded-xl bg-pastel-mint text-pastel-mintDark hover:brightness-95 text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                        <span>Pick Random</span>
+                    </button>
+                </div>
+
+                <div id="icebreakers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- PHASE 2: MAIN SPEAKING ACTIVITIES -->
+            <section id="view-activities" class="hidden space-y-5">
+                <div>
+                    <h3 class="font-display font-bold text-xl text-pastel-ink">Structured Speaking Missions</h3>
+                    <p class="text-sm text-pastel-muted">Deep, engaging speaking formats with built-in prompts, timers, and group mechanics.</p>
+                </div>
+
+                <div id="activities-list" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN: COORDINATOR SIDEBAR (4 cols on desktop) -->
+        <aside id="coordinator-sidebar" class="hidden lg:flex lg:col-span-4 flex-col gap-5 sticky top-20">
+
+            <!-- 1. SESSION TIMER -->
+            <div class="bg-pastel-card rounded-3xl p-5 border border-pastel-sand shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-pastel-muted flex items-center gap-1.5">
+                        <i data-lucide="timer" class="w-4 h-4 text-pastel-skyDark"></i>
+                        Turn & Round Timer
+                    </span>
+                    <span id="timer-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pastel-sky text-pastel-skyDark">Ready</span>
+                </div>
+
+                <div class="text-center py-3 bg-pastel-bg rounded-2xl border border-pastel-sand mb-3">
+                    <div id="timer-display" class="font-display font-bold text-4xl tracking-tight text-pastel-ink tabular-nums">01:30</div>
+                    <p id="timer-label" class="text-xs text-pastel-muted mt-1">90s Story Relay Turn</p>
+                </div>
+
+                <!-- Preset Quick Buttons -->
+                <div class="grid grid-cols-4 gap-1.5 mb-3">
+                    <button onclick="setTimer(60, '1 Min Quick Pitch')" class="py-1.5 rounded-xl bg-pastel-bg hover:bg-pastel-sky text-xs font-semibold text-pastel-ink transition-colors">1m</button>
+                    <button onclick="setTimer(90, '90s Story Relay Turn')" class="py-1.5 rounded-xl bg-pastel-sky text-pastel-skyDark text-xs font-semibold transition-colors">90s</button>
+                    <button onclick="setTimer(180, '3 Min Auction Pitch')" class="py-1.5 rounded-xl bg-pastel-bg hover:bg-pastel-sky text-xs font-semibold text-pastel-ink transition-colors">3m</button>
+                    <button onclick="setTimer(300, '5 Min Crisis Debate')" class="py-1.5 rounded-xl bg-pastel-bg hover:bg-pastel-sky text-xs font-semibold text-pastel-ink transition-colors">5m</button>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center gap-2">
+                    <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 py-2.5 rounded-xl bg-pastel-ink text-white text-xs font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span>Start</span>
+                    </button>
+                    <button onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl bg-pastel-bg border border-pastel-sand text-pastel-ink text-xs font-semibold hover:bg-pastel-sand/50 transition-colors">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. SMART GROUP SPLITTER -->
+            <div class="bg-pastel-card rounded-3xl p-5 border border-pastel-sand shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-pastel-muted flex items-center gap-1.5">
+                        <i data-lucide="users" class="w-4 h-4 text-pastel-lavenderDark"></i>
+                        Crowd Group Splitter
+                    </span>
+                </div>
+
+                <div class="space-y-2.5">
+                    <textarea id="participant-input" rows="2" placeholder="Paste names separated by commas, or enter total count (e.g. 14)..." class="w-full text-xs p-3 rounded-2xl bg-pastel-bg border border-pastel-sand focus:outline-none focus:border-pastel-lavenderDark resize-none"></textarea>
+
+                    <div class="flex items-center gap-2">
+                        <select id="group-size-select" class="flex-1 text-xs p-2.5 rounded-xl bg-pastel-bg border border-pastel-sand font-medium text-pastel-ink focus:outline-none">
+                            <option value="3">Groups of 3</option>
+                            <option value="4">Groups of 4</option>
+                            <option value="5" selected>Groups of 5</option>
+                            <option value="6">Groups of 6</option>
+                            <option value="10">Groups of 10</option>
+                        </select>
+                        <button onclick="generateGroups()" class="px-4 py-2.5 rounded-xl bg-pastel-lavender text-pastel-lavenderDark text-xs font-semibold hover:brightness-95 transition-all">
+                            Split Class
+                        </button>
+                    </div>
+
+                    <div id="groups-output" class="hidden pt-2 space-y-2 max-h-44 overflow-y-auto">
+                        <!-- Generated groups appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. COORDINATOR QUICK NOTEPAD -->
+            <div class="bg-pastel-card rounded-3xl p-5 border border-pastel-sand shadow-sm flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-pastel-muted flex items-center gap-1.5">
+                        <i data-lucide="notebook-pen" class="w-4 h-4 text-pastel-peachDark"></i>
+                        Session Scratchpad
+                    </span>
+                    <button onclick="copyNotes()" class="text-[11px] font-semibold text-pastel-peachDark hover:underline">Copy Notes</button>
+                </div>
+                <p class="text-[11px] text-pastel-muted mb-2">Jot down vocabulary corrections, quiet students to call on, or winners.</p>
+                <textarea id="coordinator-notes" rows="6" placeholder="- Vocab to review: 'reluctant', 'barter'&#10;- Winner of Story Summary: Alex&#10;- Group 2 had a great survival strategy..." class="w-full flex-1 text-xs leading-relaxed p-3 rounded-2xl bg-pastel-peach/25 border border-pastel-peach focus:outline-none focus:border-pastel-peachDark resize-y"></textarea>
+                <div class="flex items-center justify-between mt-2">
+                    <span id="note-saved-indicator" class="text-[11px] text-pastel-muted">Auto-saved locally</span>
+                    <button onclick="clearNotes()" class="text-[11px] text-pastel-muted hover:text-rose-500">Clear</button>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- INTERACTIVE PROMPT & DECK MODAL (For Story Starters, Crisis Cards, Auction Devices & Coins) -->
+    <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-pastel-card w-full max-w-2xl rounded-3xl border border-pastel-sand shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-pastel-bg border-b border-pastel-sand flex items-center justify-between">
+                <div>
+                    <span id="modal-badge" class="text-[11px] font-bold uppercase tracking-wider text-pastel-peachDark">Live Session Deck</span>
+                    <h3 id="modal-title" class="font-display font-bold text-lg text-pastel-ink">Activity Deck</h3>
+                </div>
+                <button onclick="closeModal()" class="p-2 rounded-xl hover:bg-pastel-sand/60 text-pastel-muted hover:text-pastel-ink">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div id="modal-body" class="p-6 overflow-y-auto space-y-5">
+                <!-- Dynamic content injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-pastel-ink text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Action completed</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA: 10 ICEBREAKERS
+        // ==========================================
+        const icebreakers = [
+            {
+                id: 'ib1',
+                title: 'Two Truths & One Absurd Lie',
+                duration: '10 min',
+                levels: ['A2-B1', 'B1-B2', 'C1-C2'],
+                desc: 'Each person shares 3 short statements about themselves—2 true, 1 completely fabricated. The group asks 2 rapid-fire questions before voting on the lie.',
+                prompt: 'Tip: Encourage specific details like dates or locations to make the lie convincing.'
+            },
+            {
+                id: 'ib2',
+                title: 'Desert Island 3-Item Rule',
+                duration: '10 min',
+                levels: ['A2-B1', 'B1-B2'],
+                desc: 'You are stranded on an island with clean water and fruit. Name 3 non-electronic items you brought and justify why they keep you sane or alive.',
+                prompt: 'Follow-up: Pair two students and ask them to combine their 6 items.'
+            },
+            {
+                id: 'ib3',
+                title: '60-Second Passion Rant',
+                duration: '12 min',
+                levels: ['B1-B2', 'C1-C2'],
+                desc: 'Speak enthusiastically for 60 seconds about a mundane topic (e.g., why cold pizza is superior, or why socks with sandals should be legal).',
+                prompt: 'Topics: Pineapple on pizza, mornings vs. nights, paper books vs. e-readers.'
+            },
+            {
+                id: 'ib4',
+                title: 'Would You Rather: Mild Chaos',
+                duration: '10 min',
+                levels: ['A2-B1', 'B1-B2', 'C1-C2'],
+                desc: 'Coordinator reads a dilemma. Students pick a side immediately and give a 1-sentence defense.',
+                prompt: 'Prompt: "Would you rather always have to sing instead of speak, or dance everywhere you walk?"'
+            },
+            {
+                id: 'ib5',
+                title: 'Camera Roll Storytime',
+                duration: '12 min',
+                levels: ['A2-B1', 'B1-B2'],
+                desc: 'Open your phone gallery, scroll blindly, and describe the 4th photo (or explain the story behind it without showing the screen first).',
+                prompt: 'Great for practicing past simple and descriptive adjectives.'
+            },
+            {
+                id: 'ib6',
+                title: 'Word Association Chain',
+                duration: '8 min',
+                levels: ['A2-B1'],
+                desc: 'Go around the circle. Say a word connected to the previous person’s word within 3 seconds. If you hesitate or repeat, explain the connection!',
+                prompt: 'Starter words: Coffee → Morning → Alarm → Panic...'
+            },
+            {
+                id: 'ib7',
+                title: 'Unpopular Opinion Court',
+                duration: '15 min',
+                levels: ['B1-B2', 'C1-C2'],
+                desc: 'Share a harmless unpopular opinion about food, movies, or daily habits. The rest of the group acts as the jury and either agrees or objects.',
+                prompt: 'Example: "Movie trailers ruin movies" or "Summer is overrated."'
+            },
+            {
+                id: 'ib8',
+                title: 'Time-Traveler Tourist',
+                duration: '12 min',
+                levels: ['B1-B2', 'C1-C2'],
+                desc: 'Pretend you are a visitor from the year 1850. Describe a modern everyday object (like a microwave or smartphone) without using its real name.',
+                prompt: 'Others must guess what modern device you are describing.'
+            },
+            {
+                id: 'ib9',
+                title: 'One-Word Story Warmup',
+                duration: '8 min',
+                levels: ['A2-B1', 'B1-B2'],
+                desc: 'Build a single silly sentence or mini-story around the room where each participant contributes strictly ONE word at a time.',
+                prompt: 'Starter: "Yesterday / a / giant / purple / penguin / ordered..."'
+            },
+            {
+                id: 'ib10',
+                title: 'The Alien Menu',
+                duration: '12 min',
+                levels: ['A2-B1', 'B1-B2', 'C1-C2'],
+                desc: 'An alien lands in your kitchen. Explain your favorite traditional dish using only ingredients and textures—no dish names allowed.',
+                prompt: 'Example: Describing lasagna as "layered pasta blankets with melted cow milk and red tomato sauce."'
+            }
+        ];
+
+        // ==========================================
+        // DATA: MAIN SPEAKING ACTIVITIES & DECKS
+        // ==========================================
+        const mainActivities = [
+            {
+                id: 'act-story',
+                title: '90-Second Chain Story & Memory Prize',
+                badge: 'Storytelling & Active Listening',
+                color: 'mint',
+                duration: '35–45 min',
+                levels: ['A2-B1', 'B1-B2', 'C1-C2'],
+                groupTip: 'Recommended: Whole circle (up to 10) or split into groups of 5–8 if crowded.',
+                steps: [
+                    'Arrange participants in a clear speaking order (1, 2, 3...).',
+                    'Coordinator reads an intriguing opening hook to Person #1.',
+                    'Person #1 continues the story in their own style for a strict 90 seconds—no interruptions!',
+                    'When the 90s timer buzzes, the story immediately passes to Person #2, continuing right mid-action until everyone has spoken and the story reaches a hilarious conclusion.',
+                    'Final Round (Prize Time!): Everyone attempts to summarize the entire plot accurately in order. The most accurate & detailed recaps win small treats/prizes!'
+                ],
+                deckType: 'story'
+            },
+            {
+                id: 'act-crisis',
+                title: 'Survival Crisis Scenarios',
+                badge: 'High-Stakes Negotiation & Debate',
+                color: 'peach',
+                duration: '40 min',
+                levels: ['B1-B2', 'C1-C2'],
+                groupTip: 'Recommended: Split class into teams of 4–6. Give each team a different crisis.',
+                steps: [
+                    'Divide the class into small survival teams (use the Group Splitter tool on the right).',
+                    'Assign each team a unique high-pressure Crisis Card with limited resources.',
+                    'Teams have 15 minutes to debate, assign roles, and agree on a 3-step survival plan.',
+                    'Each team presents their survival strategy to the class. Other teams act as experts and ask tough "What if?" questions.'
+                ],
+                deckType: 'crisis'
+            },
+            {
+                id: 'act-auction',
+                title: 'Absurd Gadget Pitch & Coin Auction',
+                badge: 'Persuasion, Humor & Bidding',
+                color: 'lavender',
+                duration: '40 min',
+                levels: ['A2-B1', 'B1-B2', 'C1-C2'],
+                groupTip: 'Recommended: Every student gets 100 SpeakCoins to bid on classmates’ inventions.',
+                steps: [
+                    'Give every participant a starting budget of 100 SpeakCoins (trackable inside the Live Deck).',
+                    'Assign each person (or pair) a ridiculous, bizarre invention card.',
+                    'Each seller gets 60–90 seconds to pitch their useless device as a life-changing necessity.',
+                    'Open a fast 45-second live auction! Classmates bid with their coins. Highest bidder wins the gadget; richest seller at the end wins!'
+                ],
+                deckType: 'auction'
+            },
+            {
+                id: 'act-alibi',
+                title: 'The Alibi Interrogation',
+                badge: 'Questioning & Consistency',
+                color: 'sky',
+                duration: '35 min',
+                levels: ['B1-B2', 'C1-C2'],
+                groupTip: 'Recommended: 2 Suspects vs. The Detective Squad (rest of the class).',
+                steps: [
+                    'Pick 2 volunteers as "Suspects" accused of stealing the museum’s golden microphone last night between 7 PM and 10 PM.',
+                    'Suspects step aside for 3 minutes to align their exact alibi (where they ate, what they wore, who paid).',
+                    'Detectives interrogate Suspect A alone for 4 minutes, then Suspect B alone for 4 minutes—looking for contradictions!'
+                ],
+                deckType: 'alibi'
+            }
+        ];
+
+        // Interactive Decks Data
+        const storyStarters = [
+            "At 2:14 AM, my smart fridge suddenly started printing boarding passes for a flight to Reykjavik...",
+            "I opened the mysterious suitcase left on my doorstep, only to find a tuxedo, a rubber chicken, and a note saying 'Don't let him sneeze.'",
+            "On my first day working as a translator for celebrities, I realized the famous actor only spoke in 18th-century pirate slang.",
+            "When the elevator doors opened on the 13th floor, we weren't in the office building anymore—we were in the middle of a medieval wedding.",
+            "My neighbor knocked on my door holding a glowing pineapple and whispered, 'We have twenty minutes before the squirrels find out.'"
+        ];
+
+        const crisisCards = [
+            {
+                title: "Submarine Power Failure",
+                situation: "Your research submarine is stuck 400 meters underwater. Main power is out, oxygen lasts 3 hours, and the radio only works for 30 seconds every hour.",
+                resources: "1 flare gun, 4 thermal blankets, a toolbox, 2 liters of fresh water, and an inflatable raft."
+            },
+            {
+                title: "Blizzard at the Mountain Cabin",
+                situation: "An unexpected avalanche has buried the road and cut electricity. Temperatures are dropping to -25°C and one team member has a sprained ankle.",
+                resources: "Fireplace with 10 logs, 3 cans of beans, a car battery, 20 meters of rope, and a broken snowmobile."
+            },
+            {
+                title: "Lost in the Jungle After a Balloon Landing",
+                situation: "Your hot-air balloon made an emergency landing deep in an uncharted rainforest. Night falls in 45 minutes and strange noises surround the clearing.",
+                resources: "A giant nylon balloon tarp, a lighter with low fluid, a compass, a first-aid kit, and 4 energy bars."
+            },
+            {
+                title: "Space Station Oxygen Leak",
+                situation: "A micro-meteoroid punctured Sector B of your orbital module. You must seal the breach or evacuate to the cramped escape pod which only holds 3 people comfortably.",
+                resources: "Duct tape, 2 spare spacesuits, a laser welder, water pouches, and manual thrusters."
+            }
+        ];
+
+        const absurdDevices = [
+            { name: "The Snooze-Slapper 3000", pitch: "An alarm clock that gently slaps you with a warm pancake if you hit snooze more than twice." },
+            { name: "Auto-Excuse Sunglasses", pitch: "Dark sunglasses with painted open eyes so you can sleep during boring Zoom meetings undetected." },
+            { name: "Sarcasm Translator Necklace", pitch: "Beeps loudly whenever someone says 'I'm fine' or 'No worries' when they actually mean the opposite." },
+            { name: "Self-Cooling Soup Spoon", pitch: "Features a tiny jet engine on the handle that blows hurricane winds onto your hot soup." },
+            { name: "Pocket Compliment Generator", pitch: "A button you press during awkward elevator rides that shouts specific compliments about strangers' shoes." },
+            { name: "Invisible Umbrella", pitch: "Doesn't actually block rain, it just plays dramatic movie soundtrack music while you get soaked." },
+            { name: "Bluetooth Banana", pitch: "Looks like a regular banana, works as a high-definition smartphone handset to confuse people in public." },
+            { name: "Reverse Microwave", pitch: "Turns any room-temperature snack into a solid block of ice in 12 seconds flat." }
+        ];
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentLevel = 'ALL';
+        let selectedIcebreaker = null;
+        let selectedMain = null;
+
+        // Timer State
+        let timerSeconds = 90;
+        let defaultSeconds = 90;
+        let timerInterval = null;
+        let isRunning = false;
+
+        // Auction Coins State
+        let auctionBidders = [
+            { name: 'Student 1', coins: 100 },
+            { name: 'Student 2', coins: 100 },
+            { name: 'Student 3', coins: 100 },
+            { name: 'Student 4', coins: 100 },
+            { name: 'Student 5', coins: 100 },
+            { name: 'Student 6', coins: 100 }
+        ];
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderIcebreakers();
+            renderActivities();
+            loadSavedNotes();
+            lucide.createIcons();
+        });
+
+        // ==========================================
+        // FILTERING & NAVIGATION
+        // ==========================================
+        function setLevel(level) {
+            currentLevel = level;
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                if (btn.dataset.level === level) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-pastel-muted');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-pastel-muted');
+                }
+            });
+            renderIcebreakers();
+            renderActivities();
+        }
+
+        function switchPhase(phase) {
+            const ibView = document.getElementById('view-icebreakers');
+            const actView = document.getElementById('view-activities');
+            const ibTab = document.getElementById('tab-icebreakers');
+            const actTab = document.getElementById('tab-activities');
+
+            if (phase === 'icebreakers') {
+                ibView.classList.remove('hidden');
+                actView.classList.add('hidden');
+                ibTab.classList.add('tab-active');
+                ibTab.classList.remove('text-pastel-muted');
+                actTab.classList.remove('tab-active');
+                actTab.classList.add('text-pastel-muted');
+            } else {
+                actView.classList.remove('hidden');
+                ibView.classList.add('hidden');
+                actTab.classList.add('tab-active');
+                actTab.classList.remove('text-pastel-muted');
+                ibTab.classList.remove('tab-active');
+                ibTab.classList.add('text-pastel-muted');
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('coordinator-sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex');
+        }
+
+        // ==========================================
+        // RENDER ICEBREAKERS
+        // ==========================================
+        function renderIcebreakers() {
+            const grid = document.getElementById('icebreakers-grid');
+            const filtered = currentLevel === 'ALL'
+                ? icebreakers
+                : icebreakers.filter(item => item.levels.includes(currentLevel));
+
+            grid.innerHTML = filtered.map((item, idx) => {
+                const isSelected = selectedIcebreaker?.id === item.id;
+                return `
+                <div class="bg-pastel-card rounded-3xl p-5 border ${isSelected ? 'border-pastel-mintDark ring-2 ring-pastel-mint' : 'border-pastel-sand'} shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pastel-mint text-pastel-mintDark">${item.duration}</span>
+                            <div class="flex gap-1">
+                                ${item.levels.map(lvl => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-pastel-bg text-pastel-muted">${lvl}</span>`).join('')}
+                            </div>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-pastel-ink mb-1.5">${item.title}</h4>
+                        <p class="text-xs text-pastel-muted leading-relaxed mb-3">${item.desc}</p>
+                        <div class="p-2.5 rounded-xl bg-pastel-bg text-[11px] text-pastel-ink/80 border border-pastel-sand/70">
+                            <span class="font-semibold">Coordinator Cue:</span> ${item.prompt}
+                        </div>
+                    </div>
+                    <button onclick="selectIcebreaker('${item.id}')" class="w-full py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${isSelected ? 'bg-pastel-mintDark text-white' : 'bg-pastel-mint/70 text-pastel-mintDark hover:bg-pastel-mint'}">
+                        <i data-lucide="${isSelected ? 'check' : 'plus-circle'}" class="w-4 h-4"></i>
+                        <span>${isSelected ? 'Selected for Warm-Up' : 'Select for Today'}</span>
+                    </button>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectIcebreaker(id) {
+            selectedIcebreaker = icebreakers.find(i => i.id === id);
+            document.getElementById('selected-icebreaker-title').textContent = selectedIcebreaker.title;
+            renderIcebreakers();
+            showToast(`Added "${selectedIcebreaker.title}" to Part 1`);
+        }
+
+        function pickRandomIcebreaker() {
+            const pool = currentLevel === 'ALL'
+                ? icebreakers
+                : icebreakers.filter(item => item.levels.includes(currentLevel));
+            const random = pool[Math.floor(Math.random() * pool.length)];
+            selectIcebreaker(random.id);
+        }
+
+        // ==========================================
+        // RENDER MAIN SPEAKING ACTIVITIES
+        // ==========================================
+        function renderActivities() {
+            const list = document.getElementById('activities-list');
+            const filtered = currentLevel === 'ALL'
+                ? mainActivities
+                : mainActivities.filter(item => item.levels.includes(currentLevel));
+
+            const colorMap = {
+                mint: { bg: 'bg-pastel-mint', text: 'text-pastel-mintDark', border: 'border-pastel-mintDark' },
+                peach: { bg: 'bg-pastel-peach', text: 'text-pastel-peachDark', border: 'border-pastel-peachDark' },
+                lavender: { bg: 'bg-pastel-lavender', text: 'text-pastel-lavenderDark', border: 'border-pastel-lavenderDark' },
+                sky: { bg: 'bg-pastel-sky', text: 'text-pastel-skyDark', border: 'border-pastel-skyDark' }
+            };
+
+            list.innerHTML = filtered.map(act => {
+                const c = colorMap[act.color];
+                const isSelected = selectedMain?.id === act.id;
+                return `
+                <div class="bg-pastel-card rounded-3xl p-6 border ${isSelected ? c.border + ' ring-2 ring-pastel-sand' : 'border-pastel-sand'} shadow-xs transition-all">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${c.bg} ${c.text}">${act.badge}</span>
+                                <span class="text-xs font-medium text-pastel-muted">• ${act.duration}</span>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-pastel-ink">${act.title}</h4>
+                        </div>
+                        <div class="flex gap-1">
+                            ${act.levels.map(lvl => `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-pastel-bg text-pastel-muted">${lvl}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-sand/80 text-xs text-pastel-ink mb-4 flex items-center gap-2">
+                        <i data-lucide="users-round" class="w-4 h-4 text-pastel-muted shrink-0"></i>
+                        <span>${act.groupTip}</span>
+                    </div>
+
+                    <ol class="space-y-2 mb-5">
+                        ${act.steps.map((step, i) => `
+                            <li class="flex items-start gap-2.5 text-xs text-pastel-ink/90 leading-relaxed">
+                                <span class="w-5 h-5 rounded-full ${c.bg} ${c.text} font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                                <span>${step}</span>
+                            </li>
+                        `).join('')}
+                    </ol>
+
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-pastel-sand">
+                        <button onclick="selectMainActivity('${act.id}')" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${isSelected ? 'bg-pastel-ink text-white' : 'bg-pastel-bg hover:bg-pastel-sand/70 text-pastel-ink'}">
+                            <i data-lucide="${isSelected ? 'check' : 'calendar-plus'}" class="w-4 h-4"></i>
+                            <span>${isSelected ? 'Selected for Session' : 'Set as Main Activity'}</span>
+                        </button>
+                        <button onclick="openActivityDeck('${act.deckType}')" class="px-4 py-2.5 rounded-xl ${c.bg} ${c.text} hover:brightness-95 text-xs font-semibold transition-all flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>Open Live Prompts & Tools</span>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectMainActivity(id) {
+            selectedMain = mainActivities.find(a => a.id === id);
+            document.getElementById('selected-main-title').textContent = selectedMain.title;
+            renderActivities();
+            showToast(`Set "${selectedMain.title}" for Part 2`);
+
+            // Auto-configure timer based on activity
+            if (id === 'act-story') setTimer(90, '90s Story Relay Turn');
+            if (id === 'act-crisis') setTimer(300, '5m Crisis Team Planning');
+            if (id === 'act-auction') setTimer(90, '90s Gadget Pitch');
+        }
+
+        function clearPlan() {
+            selectedIcebreaker = null;
+            selectedMain = null;
+            document.getElementById('selected-icebreaker-title').textContent = 'Select an icebreaker below...';
+            document.getElementById('selected-main-title').textContent = 'Select a main activity below...';
+            renderIcebreakers();
+            renderActivities();
+            showToast('Session plan reset');
+        }
+
+        // ==========================================
+        // INTERACTIVE DECKS MODAL (STORY, CRISIS, AUCTION)
+        // ==========================================
+        function openActivityDeck(type) {
+            const modal = document.getElementById('activity-modal');
+            const title = document.getElementById('modal-title');
+            const badge = document.getElementById('modal-badge');
+            const body = document.getElementById('modal-body');
+
+            modal.classList.remove('hidden');
+
+            if (type === 'story') {
+                badge.textContent = '90-Second Chain Story';
+                title.textContent = 'Story Opening Hooks & Summary Checklist';
+                const randomStarter = storyStarters[Math.floor(Math.random() * storyStarters.length)];
+                body.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-pastel-mint/50 border border-pastel-mint">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-pastel-mintDark uppercase">Opening Line for Person #1</span>
+                            <button onclick="openActivityDeck('story')" class="text-xs font-semibold text-pastel-mintDark underline flex items-center gap-1">
+                                <i data-lucide="refresh-cw" class="w-3 h-3"></i> New Hook
+                            </button>
+                        </div>
+                        <p id="story-hook-text" class="text-base font-display font-bold text-pastel-ink leading-snug">"${randomStarter}"</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold uppercase text-pastel-muted">All Opening Prompts</h4>
+                        ${storyStarters.map((s, idx) => `
+                            <div class="p-3 rounded-xl bg-pastel-bg border border-pastel-sand text-xs text-pastel-ink flex items-start justify-between gap-3">
+                                <span><strong class="text-pastel-mintDark">#${idx + 1}:</strong> ${s}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="p-4 rounded-2xl bg-pastel-peach/40 border border-pastel-peach text-xs text-pastel-ink">
+                        <p class="font-bold text-pastel-peachDark mb-1">🏆 Coordinator Tip for the Prize Round:</p>
+                        <p>Keep quick bullet notes in your Scratchpad as students add plot twists so you can verify who remembers the exact sequence at the end!</p>
+                    </div>
+                `;
+            } else if (type === 'crisis') {
+                badge.textContent = 'Survival Crisis Scenarios';
+                title.textContent = 'Team Crisis Cards';
+                body.innerHTML = `
+                    <p class="text-xs text-pastel-muted">Assign one scenario to each breakout group. Remind them they can only use the listed resources.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${crisisCards.map((c, idx) => `
+                            <div class="p-4 rounded-2xl bg-pastel-bg border border-pastel-sand space-y-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-pastel-peach text-pastel-peachDark">Group ${idx + 1} Crisis</span>
+                                <h4 class="font-display font-bold text-sm text-pastel-ink">${c.title}</h4>
+                                <p class="text-xs text-pastel-muted leading-relaxed">${c.situation}</p>
+                                <div class="pt-2 border-t border-pastel-sand text-[11px] text-pastel-ink">
+                                    <strong>Available Gear:</strong> ${c.resources}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (type === 'auction') {
+                badge.textContent = 'Absurd Gadget Auction';
+                title.textContent = 'Gadget Cards & SpeakCoin Bank';
+                renderAuctionModalBody();
+            } else {
+                badge.textContent = 'The Alibi Interrogation';
+                title.textContent = 'Crime Scene Briefing';
+                body.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-pastel-sky/50 border border-pastel-sky space-y-2">
+                        <h4 class="font-display font-bold text-base text-pastel-skyDark">The Case of the Missing Golden Microphone</h4>
+                        <p class="text-xs text-pastel-ink leading-relaxed">Last night at 8:30 PM, the legendary Golden Microphone vanished from the City Jazz Lounge. Two suspects claim they were together having dinner and watching a movie across town.</p>
+                        <p class="text-xs text-pastel-ink font-semibold pt-2">Detective Questions to Suggest:</p>
+                        <ul class="list-disc list-inside text-xs text-pastel-muted space-y-1">
+                            <li>What did the waiter look like and who paid the bill?</li>
+                            <li>Where exactly did you sit in the cinema?</li>
+                            <li>What was the weather like when you walked outside?</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function renderAuctionModalBody() {
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `
+                <!-- SpeakCoin Wallet Tracker -->
+                <div class="p-4 rounded-2xl bg-pastel-lavender/40 border border-pastel-lavender space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase text-pastel-lavenderDark flex items-center gap-1.5">
+                            <i data-lucide="coins" class="w-4 h-4"></i> Live SpeakCoin Tracker (100 Start)
+                        </span>
+                        <div class="flex gap-1.5">
+                            <button onclick="addBidder()" class="px-2.5 py-1 rounded-lg bg-white text-pastel-lavenderDark text-[11px] font-semibold border border-pastel-lavender">+ Add Player</button>
+                            <button onclick="resetCoins()" class="px-2.5 py-1 rounded-lg bg-white text-pastel-muted text-[11px] font-semibold border border-pastel-sand">Reset 100</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        ${auctionBidders.map((b, i) => `
+                            <div class="p-2.5 rounded-xl bg-white border border-pastel-sand flex items-center justify-between gap-1">
+                                <input type="text" value="${b.name}" onchange="updateBidderName(${i}, this.value)" class="w-20 text-xs font-semibold text-pastel-ink bg-transparent focus:outline-none truncate" />
+                                <div class="flex items-center gap-1">
+                                    <button onclick="adjustCoins(${i}, -10)" class="w-5 h-5 rounded-md bg-pastel-bg hover:bg-rose-100 text-xs font-bold text-pastel-ink">-</button>
+                                    <span class="text-xs font-bold text-pastel-lavenderDark w-7 text-center">${b.coins}</span>
+                                    <button onclick="adjustCoins(${i}, 10)" class="w-5 h-5 rounded-md bg-pastel-bg hover:bg-emerald-100 text-xs font-bold text-pastel-ink">+</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Ridiculous Devices List -->
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase text-pastel-muted">Ridiculous Devices to Assign</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${absurdDevices.map((d, i) => `
+                            <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-sand">
+                                <div class="text-xs font-bold text-pastel-ink">#${i + 1} ${d.name}</div>
+                                <p class="text-[11px] text-pastel-muted mt-1 leading-relaxed">${d.pitch}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function adjustCoins(index, delta) {
+            auctionBidders[index].coins = Math.max(0, auctionBidders[index].coins + delta);
+            renderAuctionModalBody();
+        }
+
+        function updateBidderName(index, val) {
+            auctionBidders[index].name = val || `Student ${index + 1}`;
+        }
+
+        function addBidder() {
+            auctionBidders.push({ name: `Student ${auctionBidders.length + 1}`, coins: 100 });
+            renderAuctionModalBody();
+        }
+
+        function resetCoins() {
+            auctionBidders.forEach(b => b.coins = 100);
+            renderAuctionModalBody();
+        }
+
+        function closeModal() {
+            document.getElementById('activity-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // TIMER LOGIC (Web Audio Beep)
+        // ==========================================
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+        }
+
+        function setTimer(seconds, label) {
+            pauseTimer();
+            timerSeconds = seconds;
+            defaultSeconds = seconds;
+            document.getElementById('timer-label').textContent = label;
+            document.getElementById('timer-status').textContent = 'Ready';
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (timerSeconds <= 0) timerSeconds = defaultSeconds;
+            isRunning = true;
+            document.getElementById('timer-status').textContent = 'Running';
+            document.getElementById('timer-toggle-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pause</span>`;
+            lucide.createIcons();
+
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                if (timerSeconds <= 0) {
+                    pauseTimer();
+                    document.getElementById('timer-status').textContent = 'Time Up!';
+                    playGentleChime();
+                    showToast("Time's up! Switch speaker / round.");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timer-status').textContent = 'Paused';
+            document.getElementById('timer-toggle-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Start</span>`;
+            lucide.createIcons();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = defaultSeconds;
+            document.getElementById('timer-status').textContent = 'Ready';
+            updateTimerDisplay();
+        }
+
+        function playGentleChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(528, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.8);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // CROWD GROUP SPLITTER
+        // ==========================================
+        function generateGroups() {
+            const raw = document.getElementById('participant-input').value.trim();
+            const groupSize = parseInt(document.getElementById('group-size-select').value, 10);
+            const output = document.getElementById('groups-output');
+
+            if (!raw) {
+                showToast('Enter participant names or a total number first');
+                return;
+            }
+
+            let members = [];
+            if (/^\d+$/.test(raw)) {
+                const count = Math.min(100, Math.max(2, parseInt(raw, 10)));
+                for (let i = 1; i <= count; i++) members.push(`Participant #${i}`);
+            } else {
+                members = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+            }
+
+            // Fisher-Yates shuffle
+            for (let i = members.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [members[i], members[j]] = [members[j], members[i]];
+            }
+
+            const groups = [];
+            for (let i = 0; i < members.length; i += groupSize) {
+                groups.push(members.slice(i, i + groupSize));
+            }
+
+            output.classList.remove('hidden');
+            output.innerHTML = groups.map((grp, idx) => `
+                <div class="p-2.5 rounded-xl bg-pastel-lavender/30 border border-pastel-lavender text-xs">
+                    <span class="font-bold text-pastel-lavenderDark">Group ${idx + 1} (${grp.length}):</span>
+                    <span class="text-pastel-ink">${grp.join(', ')}</span>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // COORDINATOR SCRATCHPAD (LOCALSTORAGE)
+        // ==========================================
+        const notesEl = document.getElementById('coordinator-notes');
+        notesEl.addEventListener('input', () => {
+            localStorage.setItem('speakflow_notes', notesEl.value);
+            document.getElementById('note-saved-indicator').textContent = 'Saved just now';
+        });
+
+        function loadSavedNotes() {
+            const saved = localStorage.getItem('speakflow_notes');
+            if (saved) notesEl.value = saved;
+        }
+
+        function copyNotes() {
+            notesEl.select();
+            document.execCommand('copy');
+            showToast('Session notes copied to clipboard');
+        }
+
+        function clearNotes() {
+            notesEl.value = '';
+            localStorage.removeItem('speakflow_notes');
+            showToast('Notes cleared');
+        }
+
+        // ==========================================
+        // TOAST HELPER
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+    </script>
+</body>
+</html>
